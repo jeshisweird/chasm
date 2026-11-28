@@ -66,7 +66,18 @@ def test_split_frames_full_message():
     buffer : bytes = b'\x00\x00\x11this is message 1\x00\x00\rnow message 2'
     result = split_frames(buffer)
     assert result == ([(Type.CHAT, b'this is message 1'), (Type.CHAT, b'now message 2')], b''), \
-    f"expected ([(<Type.CHAT: 0>, b'this is message 1'), (<Type.CHAT: 0>, b'now message 2')], b''), got {result}"
+    f"expected ([(<Type.CHAT: 0>, b'this is message 1'), (<Type.CHAT: 0>, b'now message 2')], b''), got {result}."
+
+def test_split_frames_incomplete_message():
+    buffer : bytes = b'\x00\x00\x11this is message 1\x00\x00\rnow'
+    result = split_frames(buffer)
+    assert result == ([(Type.CHAT, b'this is message 1')], b'\x00\x00\rnow'), \
+    f"expected ([(<Type.CHAT: 0>, b'this is message 1'), b'\x00\x00\rnow'), got {result}."
+
+def test_split_frames_empty_message():
+    buffer : bytes = b''
+    result = split_frames(buffer)
+    assert result == ([], b''), f"expected ([], b''), got {result}."
 
 
 

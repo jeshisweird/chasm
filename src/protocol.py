@@ -66,5 +66,5 @@ def split_frames(buffer: bytes) -> tuple[list[tuple[Type, bytes]], bytes]:
 
 if __name__ == "__main__":
     # quick self-check while developing
-    print(encode(b"helloworld"))
+    print(encode(b"this is message 1"))
     print(decode(b'\x00\x00\nhelloworld'))
