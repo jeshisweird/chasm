@@ -3,6 +3,8 @@
 # [Msg Type 1 Byte] [Msg Length 2 Bytes] [Msg remaining Bytes]
 
 from enum import IntEnum
+from os.path import expanduser
+import re
 
 MAX_PAYLOAD = 65535
 
@@ -63,7 +65,26 @@ def split_frames(buffer: bytes) -> tuple[list[tuple[Type, bytes]], bytes]:
 
     return (frames, leftover)
 
+MAX_NAME = 32
+def validate_name(payload: bytes) -> str:
+    if payload == b'':
+        raise ValueError("Name cannot be empty")
+    if len(payload) > 32:
+        raise ValueError(f"Name above {MAX_NAME} bytes")
+    try:
+        result = payload.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError("Name is not valid UTF-8")
+    if not result.isprintable():
+        raise ValueError("Name must be printable with no commands")
+    if not result.strip():
+        raise ValueError("Name cannot be white space")
+    if result != result.strip():
+        raise ValueError("Names cannot start or end with white space")
 
+    return result
+
+    
 if __name__ == "__main__":
     # quick self-check while developing
     print(encode(b"this is message 1"))

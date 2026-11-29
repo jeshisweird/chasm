@@ -4,7 +4,7 @@ import argparse
 import asyncio
 from pathlib import Path
 
-from protocol import Type, encode, split_frames
+from protocol import Type, encode, split_frames, validate_name
 
 
 # Get the directory where this script is saved
@@ -12,6 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 async def receive(reader: asyncio.StreamReader): 
     buffer : bytes = b''
+    peer_name = None
     while True: 
         incoming = await reader.read(1024)
         
@@ -26,14 +27,19 @@ async def receive(reader: asyncio.StreamReader):
             try:
                 match frame[0]:
                     case Type.CHAT:
-                        print(f"Message: {frame[1].decode('utf-8')}")
+                        if peer_name:
+                            print(f"{peer_name}: {frame[1].decode('utf-8')}")
+                        else:
+                            print(f"Unknown Sender: {frame[1].decode('utf-8')}")
                     case Type.IDENT:
-                        print(f"{frame[1].decode('utf-8')} Joined")
+                        peer_name = validate_name(frame[1])
+                        print(f"{peer_name} Joined")
                 
-            except UnicodeDecodeError:
+            except ValueError:
                 print(f"Failed to decode, binary: {frame[1]}")
 
 async def transmit(writer: asyncio.StreamWriter, name: bytes):
+    # sends IDENT frame
     writer.write(encode(name, Type.IDENT))
     await writer.drain()
 
@@ -96,10 +102,10 @@ def main():
         print(logo)
 
     try:
-        name = args.name.encode('utf-8')
+        name = validate_name(args.name.encode('utf-8')).encode('utf-8')
         asyncio.run(client(host=args.relay, port=args.port, name=name))
-    except UnicodeEncodeError:
-        print(f"\nError while encoding username: {args.name}")
+    except ValueError:
+        print(f"\nInvalid username: {args.name}")
     except EOFError:
         print("\nClient stopped.")
     except KeyboardInterrupt:
