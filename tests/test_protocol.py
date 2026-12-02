@@ -1,6 +1,6 @@
 # Test for src/protocol.py
 
-from src.protocol import MAX_PAYLOAD, Type, decode, encode, split_frames
+from src.protocol import MAX_PAYLOAD, Type, decode, encode, split_frames, validate_name
 
 # Tests:
 
@@ -79,7 +79,50 @@ def test_split_frames_empty_message():
     result = split_frames(buffer)
     assert result == ([], b''), f"expected ([], b''), got {result}."
 
+def test_validate_name_valid():
+    payload : bytes = b"Josh"  
+    result = validate_name(payload)
+    assert result == "Josh", f"expected Josh, got {result}."
 
+def test_validate_name_empty():
+    payload : bytes = b""
+    try:
+        result = validate_name(payload)
+    except ValueError:
+        return
+    assert result == None, f"expected None, got {result}."
+
+def test_validate_name_oversize():
+    payload : bytes = b"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    try:
+        result = validate_name(payload)
+    except ValueError:
+        return
+    assert result == None, f"expected None, got {result}."
+
+def test_validate_name_white_space_only():
+    payload : bytes = b"        "
+    try:
+        result = validate_name(payload)
+    except ValueError:
+        return
+    assert result == None, f"expected None, got {result}."
+
+def test_validate_name_invalid_unicode():
+    payload : bytes = b"\xe9"
+    try:
+        result = validate_name(payload)
+    except ValueError:
+        return
+    assert result == None, f"expected None, got {result}."
+
+def test_validate_name_ending_whitespace():
+    payload : bytes = b" Josh "
+    try:
+        result = validate_name(payload)
+    except ValueError:
+        return
+    assert result == None, f"expected None, got {result}."
 
 
 
