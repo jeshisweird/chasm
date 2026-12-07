@@ -18,7 +18,7 @@ The relay is treated as untrusted.
 - `src/protocol.py` - 3-byte frame header `[type: u8][length: u16 BE][payload]`, `encode` / `decode` / `split_frames`, name validation
 - `src/relay.py` - asyncio relay on port 5928: frames decoded, `IDENT` handshake (announce + replay names), `CHAT` forwarded to peers, protocol violations close the connection
 - `src/client.py` - connects, sends `IDENT`, sends typed lines as `CHAT`, prints incoming messages as `name: text`
-- `tests/` - protocol tests: framing, partial frames, multiple frames per read, boundary cases, oversize refusal, unknown type. Name-validation tests are still to come
+- `tests/` - protocol tests: framing, partial frames, multiple frames per read, boundary cases, oversize refusal, unknown type, name-validation tests.
 
 Names are unauthenticated claims; the relay decides who is who, which is exactly the weakness layer 3 exists to fix.
 

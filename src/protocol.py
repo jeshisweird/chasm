@@ -3,8 +3,6 @@
 # [Msg Type 1 Byte] [Msg Length 2 Bytes] [Msg remaining Bytes]
 
 from enum import IntEnum
-from os.path import expanduser
-import re
 
 MAX_PAYLOAD = 65535
 
@@ -22,7 +20,7 @@ class Type(IntEnum):
 def encode(payload: bytes, msg_type: Type = Type.CHAT) -> bytes:
     """
     Encode messages into binary
-    3 components. Type and payload
+    3 components. Type, length and payload
     returns bytes.
     """
     b_data = msg_type.to_bytes(1, "big")
@@ -38,6 +36,7 @@ def decode(b_data: bytes) -> tuple[Type, bytes, bytes] | None:
     """
     Decode binary into Type and Message
     Returns None if incomplete binary
+    Raises ValueError on unknown type
     """
     if len(b_data) < 3:
         return None
@@ -71,7 +70,7 @@ MAX_NAME = 32
 def validate_name(payload: bytes) -> str:
     if payload == b"":
         raise ValueError("Name cannot be empty")
-    if len(payload) > 32:
+    if len(payload) > MAX_NAME:
         raise ValueError(f"Name above {MAX_NAME} bytes")
     try:
         result = payload.decode("utf-8")
