@@ -68,7 +68,7 @@ async def handle_ident(addr:  tuple[str, int], payload: bytes):
                 payload=peer.name.encode("utf-8"),
             )
             print(f"replayed {a}:{peer.name} -> {addr}:{username}")
-    
+
 async def handle_chat(addr:  tuple[str, int], payload: bytes):
     peer_addrs = get_named_peer_addr(addr)
     if clients[addr].name is None:
@@ -126,6 +126,12 @@ async def client_handler(reader: asyncio.StreamReader, writer: asyncio.StreamWri
         print(f"protocol violation from {addr}: {e}")
     finally:
         try:
+            recipients = get_named_peer_addr(addr)
+            user = clients.get(addr)
+            if user and user.name:
+                print(f"Disconnecting: {user.name} from: {addr}")
+                await send(recipients, Type.DISCONNECT, user.name.encode("utf-8"))
+                
             print(f"Closing connection: {addr}")
             clients.pop(addr, None)
             writer.close()

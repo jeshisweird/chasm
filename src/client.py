@@ -33,6 +33,10 @@ async def receive(reader: asyncio.StreamReader):
                     case Type.IDENT:
                         peer_name = validate_name(frame[1])
                         print(f"{peer_name} Joined")
+                    case Type.DISCONNECT:
+                        if peer_name:
+                            print(f"{peer_name} left")
+                            peer_name = None
 
             except ValueError:
                 print(f"Failed to decode, binary: {frame[1]}")
